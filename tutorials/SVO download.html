@@ -1,1 +1,72 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="refresh" content="0; url=pre-2.2.0/SVO%20download.html"><title>Archived GaiaXPy tutorial</title></head><body><p>This tutorial has moved to the <a href="pre-2.2.0/SVO%20download.html">pre-2.2.0 tutorial archive</a>.</p></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How to download SVO-GaiaXPy filter files</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 1000px; margin: 2rem auto; padding: 0 1rem; line-height: 1.6; }
+    img { max-width: 100%; height: auto; }
+    hr { max-width: 100%; }
+    pre { white-space: pre-wrap; overflow-wrap: anywhere; background: #f4f4f4; padding: 1rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <p><a href="../tutorials.html">← All tutorials</a></p>
+    <h1>How to download SVO-GaiaXPy filter files</h1>
+  </header>
+  <nav>
+    <ul>
+      <li><a href="#introduction">Introduction</a></li>
+      <li><a href="#step1">Option 1: Browser</a></li>
+      <li><a href="#step2">Option 2: wget command</a></li>
+      <li><a href="#note">Important notes</a></li>
+    </ul>
+  </nav>
+  <main>
+    <section id="introduction">
+      <h2>Introduction</h2>
+      <p>SVO has made available a set of additional filter files that can be used in GaiaXPy to generate synthetic photometry. Users wishing to generate synthetic photometry from these files will need to download the bases from their website, and then load them into GaiaXPy. Only one file needs to be downloaded for each system. This file will contain all of the required information.</p>
+      <p>The main webpage from where users can download these files can be found at the following link: <a href="https://svo2.cab.inta-csic.es/theory/fps/index.php">SVO Filter Profile Service</a>.</p>
+      <p>For instructions on loading the downloaded files, see the synthetic photometry generation tutorial for your GaiaXPy version on the <a href="../tutorials.html">tutorials page</a>.</p>
+      <p>There are two basic ways in which the files can be downloaded: 1) directly from the webpage in a browser and 2) programmatically through the <code>wget</code> command.
+    </section>
+    <section id="step1">
+      <h2>Option 1: Browser</h2>
+      <p>Access the <a href="https://svo2.cab.inta-csic.es/theory/fps/index.php">SVO Filter Profile Service</a>. The screenshots below are provided as illustrations; the current page layout may differ.</p>
+      <img src="svo_download/svomain.png" alt="SVO Filter Profile Service" width="900">
+      <hr color="gray" align="left" width="900px">
+      <p>The page allows users to select any of the filters, although GaiaXPy files are not available for all of them.</p>
+      <p>For example, select <a href="https://svo2.cab.inta-csic.es/theory/fps/index.php?asttype=&amp;gname=LSST&amp;mode=browse">LSST</a>. If a GaiaXPy base XML file is available, the system listing may provide a direct download link. Otherwise, open a filter description, as illustrated below.</p>
+      <img src="svo_download/svolsst.png" alt="LSST sub page" width="900">
+      <hr color="gray" align="left" width="900px">
+      <p>On a filter description page, look for a link labelled GaiaXPy base XML file, if available.</p>
+      <p>Click the GaiaXPy base XML file link to download the file.</p>
+      <img src="svo_download/svofilterdesc.png" alt="Filter description" width="900">
+      <hr color="gray" align="left" width="900px">
+    </section>
+    <section id="step2">
+      <h2>Option 2: wget command</h2>
+      <p>Copy the URL of the GaiaXPy base XML file link from the SVO website and use it in the following command (replace the placeholder with the copied URL):</p>
+      <pre><code>wget --content-disposition -P your-output-dir/ 'DOWNLOAD_URL'</code></pre>
+      <p>The <code>--content-disposition</code> option preserves the filename supplied by the server, when available.</p>
+      <hr color="gray" align="left" width="900px">
+    </section>
+    <section id="note">
+      <h2>Important notes</h2>
+       <ul>
+         <li>Use a base file compatible with your installed GaiaXPy version and the Gaia data release you are processing. For GaiaXPy 2.2.0, the expected filename format is <code>&lt;system&gt;.gaiaxpy_dr3_&lt;version&gt;.xml</code>.</li>
+         <li>Information about the filter is encoded in the file name, you should not modify the original name.</li>
+         <li>As previously indicated, only one file needs to be downloaded for each photometric system, this file contains information for every passband in the system.</li>
+      </ul>
+      <hr color="gray" align="left" width="900px">
+    </section>
+  </main>
+  <footer>
+    <p>
+      <a href="https://www.cosmos.esa.int/web/gaia/dpac/consortium">DPAC</a>, CU5, DPCI. Copyright 2023-2026.
+    </p>
+  </footer>
+</body>
+</html>

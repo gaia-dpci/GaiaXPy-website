@@ -13370,7 +13370,7 @@ div#notebook {
 </div><div class="inner_cell">
 <div class="text_cell_render border-box-sizing rendered_html">
 <p><a id="gaiaxpy-use-an-additional-photometric-system" name="gaiaxpy-use-an-additional-photometric-system"></a></p>
-<h2 id="Use-additional-photometric-systems">Use additional photometric systems<a class="anchor-link" href="#Use-additional-photometric-systems">¶</a></h2><p>GaiaXPy supports user-defined DR3 filters from compatible XML filter files. The <a href="https://svo2.cab.inta-csic.es/theory/fps/index.php">SVO Filter Profile Service</a> provides GaiaXPy base XML files for some filters.</p>
+<h2 id="Use-additional-photometric-systems">Use additional photometric systems<a class="anchor-link" href="#Use-additional-photometric-systems">¶</a></h2><p>GaiaXPy supports user-defined DR3 filters from compatible XML filter files. The <a href="https://svo2.cab.inta-csic.es/theory/fps/index.php">SVO Filter Profile Service</a> provides GaiaXPy base XML files for some filters. See <a href="https://gaia-dpci.github.io/GaiaXPy-website/tutorials/SVO%20download.html">How to download SVO-GaiaXPy filter files</a> for download instructions.</p>
 <p>Pass a single filter file or a directory to <code>load_additional_systems</code>. A directory is searched recursively. DR3 filter filenames use <code>&lt;system&gt;.gaiaxpy_dr3_&lt;version&gt;.xml</code>, and registered names include their versions (for example, <code>USER_DR3_Example_v1</code>). Replace the example path with an actual compatible file.</p>
 <div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">gaiaxpy</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_additional_systems</span>
 
