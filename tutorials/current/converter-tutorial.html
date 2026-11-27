@@ -13101,10 +13101,12 @@ div#notebook {
 <p><strong>Contents</strong></p>
 <ul>
 <li><a href="#gaiaxpy-input-spectra">Input spectra</a></li>
+<li><a href="#gaiaxpy-gaia-release-selection">Gaia release selection</a></li>
 <li><a href="#gaiaxpy-default-sampling">Default sampling</a></li>
 <li><a href="#gaiaxpy-custom-sampling">Custom sampling</a></li>
 <li><a href="#gaiaxpy-bp-and-rp-plots">BP and RP plots</a></li>
-<li><a href="#gaiaxpy-additional-options">Additional options</a></li>
+<li><a href="#gaiaxpy-conversion-and-calibration">Conversion and calibration</a></li>
+<li><a href="#gaiaxpy-calculation-options">Calculation options</a></li>
 <li><a href="#gaiaxpy-truncation-comparison">Compare with and without truncation</a></li>
 <li><a href="#gaiaxpy-output-files">Output files</a></li>
 </ul>
@@ -13115,7 +13117,7 @@ div#notebook {
 </div><div class="inner_cell">
 <div class="text_cell_render border-box-sizing rendered_html">
 <p><a id="gaiaxpy-input-spectra" name="gaiaxpy-input-spectra"></a></p>
-<h2 id="Input-spectra">Input spectra<a class="anchor-link" href="#Input-spectra">¶</a></h2><p>The input consists of continuous XP mean spectra with BP/RP coefficients, their errors and correlations. Local inputs can be CSV, ECSV, FITS, XML/VOTable, including supported gzip files and Archive ZIP downloads as obtained from the Gaia Archive. GaiaXPy also accepts a pandas DataFrame or a pandas Series. For a source-ID list, tuple, or ADQL query, GaiaXPy retrieves the spectra directly from the Archive.</p>
+<h2 id="Input-spectra">Input spectra<a class="anchor-link" href="#Input-spectra">¶</a></h2><p>The input consists of continuous XP mean spectra with BP/RP coefficients, their errors and correlations. Local inputs can be CSV, ECSV, FITS, XML/VOTable or Parquet, including supported gzip files and Archive ZIP downloads as obtained from the Gaia Archive. GaiaXPy also accepts a pandas DataFrame or a Series containing one spectrum row. For a source-ID list, tuple, or ADQL query, GaiaXPy retrieves the spectra directly from the Archive.</p>
 <p><strong>In order to run this tutorial, replace <code>spectra_input</code> with an existing file.</strong></p>
 </div>
 </div>
@@ -13127,9 +13129,22 @@ div#notebook {
 <div class="input_area">
 <div class="highlight hl-ipython3"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">gaiaxpy</span><span class="w"> </span><span class="kn">import</span> <span class="n">convert</span><span class="p">,</span> <span class="n">plot_spectra</span>
 
-<span class="n">spectra_input</span> <span class="o">=</span> <span class="s2">"path/to/dr3_xp_mean_spectra.ecsv"</span>
+<span class="n">spectra_input</span> <span class="o">=</span> <span class="s2">"path/to/xp_mean_spectra.ecsv"</span>
+<span class="n">release</span> <span class="o">=</span> <span class="s2">"dr4"</span>
 </pre></div>
 </div>
+</div>
+</div>
+</div>
+<div class="cell border-box-sizing text_cell rendered" id="cell-id=cell-5"><div class="prompt input_prompt">
+</div><div class="inner_cell">
+<div class="text_cell_render border-box-sizing rendered_html">
+<p><a id="gaiaxpy-gaia-release-selection" name="gaiaxpy-gaia-release-selection"></a></p>
+<h2 id="Gaia-release-selection">Gaia release selection<a class="anchor-link" href="#Gaia-release-selection">¶</a></h2><p>The <code>release</code> argument is <code>"dr3"</code> for DR3 spectra or <code>"dr4"</code> for DR4 spectra. The setup cell uses DR4 as an example. For a local file or pandas object, <code>release</code> is optional when GaiaXPy can infer it from the data. It checks the solution identifier when available and can use the number of coefficients when the identifier is absent. If the data are ambiguous, an error will be raised. In that case, the release must be supplied explicitly. An explicit release must not contradict the data. Archive inputs require an explicit release.</p>
+<div class="highlight"><pre><span></span><span class="c1"># Example with DR3 Archive source IDs.</span>
+<span class="n">source_ids</span> <span class="o">=</span> <span class="p">[</span><span class="mi">5853498713190525696</span><span class="p">,</span> <span class="mi">5762406957886626816</span><span class="p">]</span>
+<span class="n">archive_spectra</span><span class="p">,</span> <span class="n">archive_sampling</span> <span class="o">=</span> <span class="n">convert</span><span class="p">(</span><span class="n">source_ids</span><span class="p">,</span> <span class="n">release</span><span class="o">=</span><span class="s2">"dr3"</span><span class="p">,</span> <span class="n">save_file</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+</pre></div>
 </div>
 </div>
 </div>
@@ -13137,7 +13152,7 @@ div#notebook {
 </div><div class="inner_cell">
 <div class="text_cell_render border-box-sizing rendered_html">
 <p><a id="gaiaxpy-default-sampling" name="gaiaxpy-default-sampling"></a></p>
-<h2 id="Default-sampling">Default sampling<a class="anchor-link" href="#Default-sampling">¶</a></h2><p>The function returns a DataFrame and a pseudo-wavelength array. The <code>xp</code> column identifies BP or RP. The default grid has 600 points from 0 to 60. Both endpoints are included. This default grid is used when <code>sampling</code> is omitted. If a passband is unavailable, its flux and flux-error cells are <code>None</code>.</p>
+<h2 id="Default-sampling">Default sampling<a class="anchor-link" href="#Default-sampling">¶</a></h2><p>The function returns a DataFrame and a pseudo-wavelength array. The <code>xp</code> column identifies BP or RP. The default grid has 600 points from 0 to 60. Both endpoints are included, and the grid is the same for DR3 and DR4. This default grid is used when <code>sampling</code> is omitted. The BP and RP rows for a source share its <code>source_id</code>. If a photometer is unavailable, its flux and flux-error cells are <code>None</code>.</p>
 </div>
 </div>
 </div>
@@ -13146,7 +13161,7 @@ div#notebook {
 <div class="prompt input_prompt">In [ ]:</div>
 <div class="inner_cell">
 <div class="input_area">
-<div class="highlight hl-ipython3"><pre><span></span><span class="n">spectra</span><span class="p">,</span> <span class="n">pseudo_wavelength</span> <span class="o">=</span> <span class="n">convert</span><span class="p">(</span><span class="n">spectra_input</span><span class="p">,</span> <span class="n">save_file</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">spectra</span><span class="p">,</span> <span class="n">pseudo_wavelength</span> <span class="o">=</span> <span class="n">convert</span><span class="p">(</span><span class="n">spectra_input</span><span class="p">,</span> <span class="n">release</span><span class="o">=</span><span class="n">release</span><span class="p">,</span> <span class="n">save_file</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 <span class="n">spectra</span><span class="p">[[</span><span class="s2">"source_id"</span><span class="p">,</span> <span class="s2">"xp"</span><span class="p">,</span> <span class="s2">"flux"</span><span class="p">,</span> <span class="s2">"flux_error"</span><span class="p">]]</span><span class="o">.</span><span class="n">head</span><span class="p">()</span>
 
 <span class="c1"># Inspect the first five sampling positions.</span>
@@ -13174,7 +13189,7 @@ div#notebook {
 <div class="highlight hl-ipython3"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 
 <span class="n">grid</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mf">0.0</span><span class="p">,</span> <span class="mf">60.0</span><span class="p">,</span> <span class="mi">301</span><span class="p">)</span>
-<span class="n">custom_spectra</span><span class="p">,</span> <span class="n">custom_sampling</span> <span class="o">=</span> <span class="n">convert</span><span class="p">(</span><span class="n">spectra_input</span><span class="p">,</span> <span class="n">sampling</span><span class="o">=</span><span class="n">grid</span><span class="p">,</span> <span class="n">save_file</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">custom_spectra</span><span class="p">,</span> <span class="n">custom_sampling</span> <span class="o">=</span> <span class="n">convert</span><span class="p">(</span><span class="n">spectra_input</span><span class="p">,</span> <span class="n">sampling</span><span class="o">=</span><span class="n">grid</span><span class="p">,</span> <span class="n">release</span><span class="o">=</span><span class="n">release</span><span class="p">,</span> <span class="n">save_file</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 
 <span class="nb">print</span><span class="p">(</span><span class="n">custom_sampling</span><span class="p">[[</span><span class="mi">0</span><span class="p">,</span> <span class="o">-</span><span class="mi">1</span><span class="p">]],</span> <span class="n">custom_sampling</span><span class="o">.</span><span class="n">size</span><span class="p">)</span>
 </pre></div>
@@ -13186,7 +13201,7 @@ div#notebook {
 </div><div class="inner_cell">
 <div class="text_cell_render border-box-sizing rendered_html">
 <p><a id="gaiaxpy-bp-and-rp-plots" name="gaiaxpy-bp-and-rp-plots"></a></p>
-<h2 id="BP-and-RP-plots">BP and RP plots<a class="anchor-link" href="#BP-and-RP-plots">¶</a></h2><p>The example passes one source's rows and the sampling array to <code>plot_spectra</code>. With <code>multi=True</code>, BP and RP appear in the same plot, but in separate panels.</p>
+<h2 id="BP-and-RP-plots">BP and RP plots<a class="anchor-link" href="#BP-and-RP-plots">¶</a></h2><p>The example passes one source's rows and the sampling array to <code>plot_spectra</code>. With <code>multi=True</code>, BP and RP appear in separate panels.</p>
 </div>
 </div>
 </div>
@@ -13202,11 +13217,19 @@ div#notebook {
 </div>
 </div>
 </div>
+<div class="cell border-box-sizing text_cell rendered" id="cell-id=cell-12"><div class="prompt input_prompt">
+</div><div class="inner_cell">
+<div class="text_cell_render border-box-sizing rendered_html">
+<p><a id="gaiaxpy-conversion-and-calibration" name="gaiaxpy-conversion-and-calibration"></a></p>
+<h2 id="Conversion-and-calibration">Conversion and calibration<a class="anchor-link" href="#Conversion-and-calibration">¶</a></h2><p><code>convert</code> produces separate BP and RP flux samples in pseudo-wavelength. <code>calibrate</code> produces a spectrum on the absolute wavelength and flux scale. Both take the original continuous mean spectra as input.</p>
+</div>
+</div>
+</div>
 <div class="cell border-box-sizing text_cell rendered" id="cell-id=cell-13"><div class="prompt input_prompt">
 </div><div class="inner_cell">
 <div class="text_cell_render border-box-sizing rendered_html">
-<p><a id="gaiaxpy-additional-options" name="gaiaxpy-additional-options"></a></p>
-<h2 id="Additional-options">Additional options<a class="anchor-link" href="#Additional-options">¶</a></h2><table>
+<p><a id="gaiaxpy-calculation-options" name="gaiaxpy-calculation-options"></a></p>
+<h2 id="Calculation-options">Calculation options<a class="anchor-link" href="#Calculation-options">¶</a></h2><table>
 <thead>
 <tr>
 <th>Option</th>
@@ -13219,6 +13242,11 @@ div#notebook {
 <td><code>truncation</code></td>
 <td><code>False</code></td>
 <td><code>True</code> selects the recommended number of basis functions from <code>bp_n_relevant_bases</code> and <code>rp_n_relevant_bases</code>.</td>
+</tr>
+<tr>
+<td><code>input_correction</code></td>
+<td><code>True</code></td>
+<td>Applies the bundled coefficient correction for DR4. With <code>False</code>, conversion uses the supplied coefficients without that correction.</td>
 </tr>
 <tr>
 <td><code>with_correlation</code></td>
@@ -13250,7 +13278,7 @@ div#notebook {
 <div class="input_area">
 <div class="highlight hl-ipython3"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
 
-<span class="n">truncated_spectra</span><span class="p">,</span> <span class="n">truncated_sampling</span> <span class="o">=</span> <span class="n">convert</span><span class="p">(</span><span class="n">spectra_input</span><span class="p">,</span> <span class="n">truncation</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">save_file</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">truncated_spectra</span><span class="p">,</span> <span class="n">truncated_sampling</span> <span class="o">=</span> <span class="n">convert</span><span class="p">(</span><span class="n">spectra_input</span><span class="p">,</span> <span class="n">release</span><span class="o">=</span><span class="n">release</span><span class="p">,</span> <span class="n">truncation</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">save_file</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 
 <span class="n">source_id</span> <span class="o">=</span> <span class="n">spectra</span><span class="p">[</span><span class="s2">"source_id"</span><span class="p">]</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
 <span class="n">full_rows</span> <span class="o">=</span> <span class="n">spectra</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">spectra</span><span class="p">[</span><span class="s2">"source_id"</span><span class="p">]</span> <span class="o">==</span> <span class="n">source_id</span><span class="p">]</span>
@@ -13282,9 +13310,10 @@ div#notebook {
 <div class="text_cell_render border-box-sizing rendered_html">
 <p><a id="gaiaxpy-output-files" name="gaiaxpy-output-files"></a></p>
 <h2 id="Output-files">Output files<a class="anchor-link" href="#Output-files">¶</a></h2><p>The example sets the output filename stem and format.</p>
-<div class="highlight"><pre><span></span><span class="n">convert</span><span class="p">(</span><span class="n">spectra_input</span><span class="p">,</span> <span class="n">save_file</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">output_file</span><span class="o">=</span><span class="s2">"sampled_xp_spectra"</span><span class="p">,</span> <span class="n">output_format</span><span class="o">=</span><span class="s2">"ecsv"</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><span class="n">convert</span><span class="p">(</span><span class="n">spectra_input</span><span class="p">,</span> <span class="n">release</span><span class="o">=</span><span class="n">release</span><span class="p">,</span> <span class="n">save_file</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+        <span class="n">output_file</span><span class="o">=</span><span class="s2">"sampled_xp_spectra"</span><span class="p">,</span> <span class="n">output_format</span><span class="o">=</span><span class="s2">"ecsv"</span><span class="p">)</span>
 </pre></div>
-<p>The default filename stem is <code>output_spectra</code>. <code>output_path</code> sets the destination directory. <code>output_format</code> accepts CSV, ECSV, FITS or XML/VOTable. If <code>output_format</code> is omitted, GaiaXPy uses the underlying input format, or CSV for pandas and Archive selections. CSV sampled-spectrum output writes separate <code>_sampling.csv</code> and <code>_metadata.csv</code> companions. The rest of the formats include the results along with the metadata and sampling in a single output file.</p>
+<p>The default filename stem is <code>output_spectra</code>. <code>output_path</code> sets the destination directory. <code>output_format</code> accepts CSV, ECSV, FITS, Parquet or XML/VOTable. If <code>output_format</code> is omitted, GaiaXPy uses the underlying input format, or CSV for pandas and Archive selections. CSV sampled-spectrum output writes separate <code>_sampling.csv</code> and <code>_metadata.csv</code> companions. The rest of the formats include the results along with the metadata and sampling in a single output file.</p>
 </div>
 </div>
 </div>

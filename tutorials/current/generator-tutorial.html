@@ -13091,7 +13091,7 @@ div#notebook {
 <div class="cell border-box-sizing text_cell rendered" id="cell-id=photometry-1"><div class="prompt input_prompt">
 </div><div class="inner_cell">
 <div class="text_cell_render border-box-sizing rendered_html">
-<h1 id="Generate-synthetic-photometry-with-GaiaXPy">Generate synthetic photometry with GaiaXPy<a class="anchor-link" href="#Generate-synthetic-photometry-with-GaiaXPy">¶</a></h1><p>GaiaXPy provides the function <code>generate</code> to compute synthetic photometry from Gaia XP mean spectra. This tutorial shows how to select input spectra, choose one or more photometric systems, generate photometry, and inspect the results.</p>
+<h1 id="Generate-synthetic-photometry-with-GaiaXPy">Generate synthetic photometry with GaiaXPy<a class="anchor-link" href="#Generate-synthetic-photometry-with-GaiaXPy">¶</a></h1><p>GaiaXPy provides the function <code>generate</code> to compute synthetic photometry from Gaia XP mean spectra. This tutorial shows how to select input spectra, choose one or more photometric systems for a given Gaia release, generate photometry, and inspect the results.</p>
 </div>
 </div>
 </div>
@@ -13120,12 +13120,12 @@ div#notebook {
 <p><a id="gaiaxpy-input-spectra" name="gaiaxpy-input-spectra"></a></p>
 <h2 id="Input-spectra">Input spectra<a class="anchor-link" href="#Input-spectra">¶</a></h2><p>This tool requires Gaia XP mean spectra in their continuous representation. You can supply them as:</p>
 <ul>
-<li>A local CSV, ECSV, FITS, XML/VOTable file, including supported gzip-compressed inputs and Archive ZIP downloads.</li>
+<li>A local CSV, ECSV, FITS, XML/VOTable or Parquet file, including supported gzip-compressed inputs and Archive ZIP downloads.</li>
 <li>A pandas DataFrame, or a Series containing one spectrum row.</li>
 <li>A list or tuple of Gaia Archive source IDs (as integers or integer strings).</li>
 <li>An ADQL query that selects source IDs.</li>
 </ul>
-<p>The first example uses a local file. Replace the example path with your file's path. For other inputs, see <a href="#gaiaxpy-choose-another-input-type">Choose another input type</a>.</p>
+<p>The first example uses a local file. Replace the example path with your file's path, keeping its extension, and set <code>release</code> to <code>"dr3"</code> or <code>"dr4"</code> to match your input spectra. For other inputs, see <a href="#gaiaxpy-choose-another-input-type">Choose another input type</a>.</p>
 <p><strong>In order to run this tutorial, replace <code>spectra_input</code> with an existing file.</strong></p>
 </div>
 </div>
@@ -13135,7 +13135,8 @@ div#notebook {
 <div class="prompt input_prompt">In [ ]:</div>
 <div class="inner_cell">
 <div class="input_area">
-<div class="highlight hl-ipython3"><pre><span></span><span class="n">spectra_input</span> <span class="o">=</span> <span class="s2">"path/to/dr3_xp_mean_spectra.ecsv"</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">spectra_input</span> <span class="o">=</span> <span class="s2">"path/to/xp_mean_spectra.ecsv"</span>
+<span class="n">release</span> <span class="o">=</span> <span class="s2">"dr4"</span>  <span class="c1"># Match the Gaia release of your spectra</span>
 </pre></div>
 </div>
 </div>
@@ -13162,14 +13163,29 @@ div#notebook {
 </div>
 </div>
 </div>
+<div class="cell border-box-sizing code_cell rendered" id="cell-id=photometry-list-dr4-systems">
+<div class="input">
+<div class="prompt input_prompt">In [ ]:</div>
+<div class="inner_cell">
+<div class="input_area">
+<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># List the DR4 system names. Group names are case-insensitive.</span>
+<span class="n">PhotometricSystem</span><span class="o">.</span><span class="n">get_available_systems</span><span class="p">()[</span><span class="s2">"dr4"</span><span class="p">]</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
 <div class="cell border-box-sizing text_cell rendered" id="cell-id=photometry-6"><div class="prompt input_prompt">
 </div><div class="inner_cell">
 <div class="text_cell_render border-box-sizing rendered_html">
-<p>System names ending in <code>_Std</code> identify standardised systems (see <a href="#gaiaxpy-standardised-photometry">Standardised photometry</a>). Pass one system or a list of systems.</p>
-<div class="highlight"><pre><span></span><span class="n">ps</span> <span class="o">=</span> <span class="n">PhotometricSystem</span><span class="o">.</span><span class="n">DR3_PanSTARRS1</span>
-<span class="n">systems</span> <span class="o">=</span> <span class="p">[</span><span class="n">PhotometricSystem</span><span class="o">.</span><span class="n">DR3_JKC</span><span class="p">,</span> <span class="n">PhotometricSystem</span><span class="o">.</span><span class="n">DR3_SDSS</span><span class="p">]</span>
+<p>Choose system names that start with the release prefix of your input spectra. Names ending in <code>_Std</code> identify standardised systems (see <a href="#gaiaxpy-standardised-photometry">Standardised photometry</a>). You can pass a single system or a list of systems from that same release.</p>
+<p>To select a single system, create a PhotometricSystem object:</p>
+<div class="highlight"><pre><span></span><span class="n">ps</span> <span class="o">=</span> <span class="n">PhotometricSystem</span><span class="o">.</span><span class="n">DR4_PanSTARRS1</span>  <span class="c1"># This is equivalent to PhotometricSystem["DR4_PanSTARRS1"]</span>
 </pre></div>
-<p>The example below selects Johnson–Kron–Cousins.</p>
+<p>To select multiple systems, create a list of systems. For example, for JKC and SDSS together, you can use:</p>
+<div class="highlight"><pre><span></span><span class="n">systems</span> <span class="o">=</span> <span class="p">[</span><span class="n">PhotometricSystem</span><span class="o">.</span><span class="n">DR4_JKC</span><span class="p">,</span> <span class="n">PhotometricSystem</span><span class="o">.</span><span class="n">DR4_SDSS</span><span class="p">]</span>
+</pre></div>
+<p>The example below selects the built-in Johnson–Kron–Cousins system for the release you set above.</p>
 </div>
 </div>
 </div>
@@ -13178,7 +13194,7 @@ div#notebook {
 <div class="prompt input_prompt">In [ ]:</div>
 <div class="inner_cell">
 <div class="input_area">
-<div class="highlight hl-ipython3"><pre><span></span><span class="n">systems</span> <span class="o">=</span> <span class="n">PhotometricSystem</span><span class="o">.</span><span class="n">DR3_JKC</span>  <span class="c1"># Using PhotometricSystem["DR3_JKC"] is equivalent</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">systems</span> <span class="o">=</span> <span class="n">PhotometricSystem</span><span class="o">.</span><span class="n">DR4_JKC</span>  
 </pre></div>
 </div>
 </div>
@@ -13197,7 +13213,7 @@ div#notebook {
 <div class="prompt input_prompt">In [ ]:</div>
 <div class="inner_cell">
 <div class="input_area">
-<div class="highlight hl-ipython3"><pre><span></span><span class="n">photometry</span> <span class="o">=</span> <span class="n">generate</span><span class="p">(</span><span class="n">spectra_input</span><span class="p">,</span> <span class="n">photometric_system</span><span class="o">=</span><span class="n">systems</span><span class="p">,</span> <span class="n">save_file</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">photometry</span> <span class="o">=</span> <span class="n">generate</span><span class="p">(</span><span class="n">spectra_input</span><span class="p">,</span> <span class="n">photometric_system</span><span class="o">=</span><span class="n">systems</span><span class="p">,</span> <span class="n">release</span><span class="o">=</span><span class="n">release</span><span class="p">,</span> <span class="n">save_file</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
@@ -13206,7 +13222,7 @@ div#notebook {
 <div class="cell border-box-sizing text_cell rendered" id="cell-id=photometry-12"><div class="prompt input_prompt">
 </div><div class="inner_cell">
 <div class="text_cell_render border-box-sizing rendered_html">
-<p>The column names tell you the system, quantity and passband. For example, a column ending in <code>_mag_V</code> gives the synthetic V-band magnitude. The corresponding <code>_flux_V</code> and <code>_flux_error_V</code> columns give its flux and flux error. Use <code>source_id</code> to identify each source.</p>
+<p>The column names tell you the system, quantity and passband. For example, a column ending in <code>_mag_V</code> gives the synthetic V-band magnitude. The corresponding <code>_flux_V</code> and <code>_flux_error_V</code> columns give its flux and flux uncertainty. Use <code>source_id</code> to identify each source.</p>
 </div>
 </div>
 </div>
@@ -13233,8 +13249,8 @@ div#notebook {
 </div><div class="inner_cell">
 <div class="text_cell_render border-box-sizing rendered_html">
 <p><a id="gaiaxpy-standardised-photometry" name="gaiaxpy-standardised-photometry"></a></p>
-<h2 id="Standardised-photometry">Standardised photometry<a class="anchor-link" href="#Standardised-photometry">¶</a></h2><p>Several DR3 photometric systems have <code>_Std</code> counterparts. The standardised fluxes use configured per-band offsets (see <a href="https://doi.org/10.1051/0004-6361/202243709">Gaia Collaboration, Montegriffo et al. (2023)</a>).</p>
-<p>The example compares ordinary DR3 JKC photometry with its standardised counterpart.</p>
+<h2 id="Standardised-photometry">Standardised photometry<a class="anchor-link" href="#Standardised-photometry">¶</a></h2><p>Some built-in systems have a <code>_Std</code> counterpart. Standardisation applies a correction to the synthetic photometry. The method and its validity range depend on the system and passband. For reference, see <strong>Bellazzini et al. (2026), Gaia Data Release 4: Synthetic photometry from Gaia BP/RP spectra and the Gaia-DR4 Synthetic Photometry Catalogue</strong>.</p>
+<p>This example compares DR4 HST HUGS with its standardised version.</p>
 </div>
 </div>
 </div>
@@ -13243,16 +13259,22 @@ div#notebook {
 <div class="prompt input_prompt">In [ ]:</div>
 <div class="inner_cell">
 <div class="input_area">
-<div class="highlight hl-ipython3"><pre><span></span><span class="n">standardised_system</span> <span class="o">=</span> <span class="n">PhotometricSystem</span><span class="o">.</span><span class="n">DR3_JKC_Std</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">dr4_input</span> <span class="o">=</span> <span class="n">spectra_input</span>  <span class="c1"># Replace with a DR4 input if using DR3 above</span>
 
-<span class="n">standardised</span> <span class="o">=</span> <span class="n">generate</span><span class="p">(</span><span class="n">spectra_input</span><span class="p">,</span>
-                        <span class="n">photometric_system</span><span class="o">=</span><span class="p">[</span><span class="n">PhotometricSystem</span><span class="o">.</span><span class="n">DR3_JKC</span><span class="p">,</span> <span class="n">standardised_system</span><span class="p">],</span>
-                        <span class="n">save_file</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">standardised_system</span> <span class="o">=</span> <span class="n">PhotometricSystem</span><span class="o">.</span><span class="n">DR4_HST_HUGS_Std</span>
 
-<span class="n">raw_flux</span> <span class="o">=</span> <span class="s2">"DR3_Jkc_flux_V"</span>
-<span class="n">std_flux</span> <span class="o">=</span> <span class="s2">"DR3_JkcStd_flux_V"</span>
-<span class="n">comparison</span> <span class="o">=</span> <span class="n">standardised</span><span class="p">[[</span><span class="s2">"source_id"</span><span class="p">,</span> <span class="n">raw_flux</span><span class="p">,</span> <span class="n">std_flux</span><span class="p">]]</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
-<span class="n">comparison</span><span class="p">[</span><span class="s2">"delta_flux_V"</span><span class="p">]</span> <span class="o">=</span> <span class="n">comparison</span><span class="p">[</span><span class="n">std_flux</span><span class="p">]</span> <span class="o">-</span> <span class="n">comparison</span><span class="p">[</span><span class="n">raw_flux</span><span class="p">]</span>
+<span class="n">hugs</span> <span class="o">=</span> <span class="n">generate</span><span class="p">(</span>
+    <span class="n">dr4_input</span><span class="p">,</span>
+    <span class="n">photometric_system</span><span class="o">=</span><span class="p">[</span><span class="n">PhotometricSystem</span><span class="o">.</span><span class="n">DR4_HST_HUGS</span><span class="p">,</span> <span class="n">standardised_system</span><span class="p">],</span>
+    <span class="n">save_file</span><span class="o">=</span><span class="kc">False</span>
+<span class="p">)</span>
+
+<span class="n">raw_mag</span> <span class="o">=</span> <span class="s2">"DR4_HstHugs_mag_f606w"</span>
+<span class="n">std_mag</span> <span class="o">=</span> <span class="s2">"DR4_HstHugsStd_mag_f606w"</span>
+<span class="n">in_range</span> <span class="o">=</span> <span class="s2">"DR4_HstHugsStd_within_range_f606w"</span>
+
+<span class="n">comparison</span> <span class="o">=</span> <span class="n">hugs</span><span class="p">[[</span><span class="s2">"source_id"</span><span class="p">,</span> <span class="n">raw_mag</span><span class="p">,</span> <span class="n">std_mag</span><span class="p">,</span> <span class="n">in_range</span><span class="p">]]</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+<span class="n">comparison</span><span class="p">[</span><span class="s2">"delta_mag_f606w"</span><span class="p">]</span> <span class="o">=</span> <span class="n">comparison</span><span class="p">[</span><span class="n">std_mag</span><span class="p">]</span> <span class="o">-</span> <span class="n">comparison</span><span class="p">[</span><span class="n">raw_mag</span><span class="p">]</span>
 <span class="n">comparison</span><span class="o">.</span><span class="n">head</span><span class="p">()</span>
 </pre></div>
 </div>
@@ -13262,7 +13284,7 @@ div#notebook {
 <div class="cell border-box-sizing text_cell rendered" id="cell-id=inspect-band-equations"><div class="prompt input_prompt">
 </div><div class="inner_cell">
 <div class="text_cell_render border-box-sizing rendered_html">
-<p><strong>Inspect the configured offsets.</strong> Use the bands and offsets together to see which correction applies to each passband. The run metadata identifies the configuration used.</p>
+<p><strong>Inspect the equations in Python.</strong> The selected photometric system carries its polynomial standardisation rules. Use the same system passed to <code>generate</code> to inspect the configured expressions, branch conditions and validity ranges. See <a href="#gaiaxpy-trace-configuration">trace the configuration and find the paper reference</a> to identify the configuration and its paper reference.</p>
 </div>
 </div>
 </div>
@@ -13271,9 +13293,18 @@ div#notebook {
 <div class="prompt input_prompt">In [ ]:</div>
 <div class="inner_cell">
 <div class="input_area">
-<div class="highlight hl-ipython3"><pre><span></span><span class="nb">dict</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">standardised_system</span><span class="o">.</span><span class="n">get_bands</span><span class="p">(),</span> <span class="n">standardised_system</span><span class="o">.</span><span class="n">get_offsets</span><span class="p">()))</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">band_rules</span> <span class="o">=</span> <span class="n">standardised_system</span><span class="o">.</span><span class="n">get_polynomial_standardisation</span><span class="p">()[</span><span class="s2">"bands"</span><span class="p">]</span>
+<span class="n">band_rules</span>  <span class="c1"># Use band_rules["f606w"] to inspect only F606W.</span>
 </pre></div>
 </div>
+</div>
+</div>
+</div>
+<div class="cell border-box-sizing text_cell rendered" id="cell-id=std-validity"><div class="prompt input_prompt">
+</div><div class="inner_cell">
+<div class="text_cell_render border-box-sizing rendered_html">
+<p><strong>How to read these rules.</strong> Each passband has a <code>correction</code> list. A <code>condition</code> specifies when an expression applies. An expression without a condition is the fallback. <code>band_mag</code> is the unstandardised magnitude. <code>g_mag</code> and <code>bp_rp</code> are the synthetic Gaia Vega $G$ magnitude and $BP-RP$ colour. The separate <code>range</code> determines whether GaiaXPy retains the standardised result.</p>
+<p>For F606W, the bright-source branch applies at $G \leq 11$, but the validity range requires $11 &lt; G &lt; 19$ and $-0.1 &lt; BP-RP &lt; 2$. GaiaXPy therefore masks the bright-source results. For F438W, the expression <code>band_mag</code> leaves the magnitude unchanged. F438W has no configured validity range, so it has no <code>within_range</code> column.</p>
 </div>
 </div>
 </div>
@@ -13300,7 +13331,7 @@ div#notebook {
 <div class="cell border-box-sizing text_cell rendered" id="cell-id=output-configuration-metadata"><div class="prompt input_prompt">
 </div><div class="inner_cell">
 <div class="text_cell_render border-box-sizing rendered_html">
-<p>The output metadata identifies the configuration file used for standardisation. Configuration metadata may contain a <code>reference</code> field identifying the corresponding scientific publication. The cell below shows the available references.</p>
+<p>The output metadata records which configuration file supplied the standardisation. It also contains the citation to Bellazzini et al. (2026), stored in the <code>reference</code> field of the matching entry's <code>metadata</code> dictionary under <code>configuration_files</code>. The cell below retrieves that citation from the output. For other systems, this field is present when the configuration supplies a reference.</p>
 </div>
 </div>
 </div>
@@ -13309,7 +13340,7 @@ div#notebook {
 <div class="prompt input_prompt">In [ ]:</div>
 <div class="inner_cell">
 <div class="input_area">
-<div class="highlight hl-ipython3"><pre><span></span><span class="n">metadata</span> <span class="o">=</span> <span class="n">standardised</span><span class="o">.</span><span class="n">attrs</span><span class="p">[</span><span class="s2">"gaiaxpy_metadata"</span><span class="p">]</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">metadata</span> <span class="o">=</span> <span class="n">hugs</span><span class="o">.</span><span class="n">attrs</span><span class="p">[</span><span class="s2">"gaiaxpy_metadata"</span><span class="p">]</span>
 <span class="n">standardisation</span> <span class="o">=</span> <span class="n">metadata</span><span class="p">[</span><span class="s2">"standardisation"</span><span class="p">]</span>
 <span class="n">standardisation_files</span> <span class="o">=</span> <span class="p">{</span><span class="n">entry</span><span class="p">[</span><span class="s2">"file"</span><span class="p">]</span> <span class="k">for</span> <span class="n">entry</span> <span class="ow">in</span> <span class="n">standardisation</span><span class="p">}</span>
 
@@ -13330,21 +13361,26 @@ div#notebook {
 </div><div class="inner_cell">
 <div class="text_cell_render border-box-sizing rendered_html">
 <p><a id="gaiaxpy-choose-another-input-type" name="gaiaxpy-choose-another-input-type"></a></p>
-<h2 id="Choose-another-input-type">Choose another input type<a class="anchor-link" href="#Choose-another-input-type">¶</a></h2><p>You can pass CSV, ECSV, FITS or XML/VOTable files, including supported gzip-compressed files and Gaia Archive ZIP downloads. You can also pass a DataFrame or a pandas Series.</p>
+<h2 id="Choose-another-input-type">Choose another input type<a class="anchor-link" href="#Choose-another-input-type">¶</a></h2><p>The examples below are alternatives to passing a local file path. Run the one that matches how you have obtained your spectra.</p>
+<p><strong>Local files.</strong> Pass a filename as a string or as <code>pathlib.Path</code>. Supported formats include CSV, ECSV, FITS, XML/VOTable and Parquet. GaiaXPy also accepts supported gzip-compressed files and Archive ZIP downloads.</p>
+<p><strong>In-memory spectra.</strong> If you already have the continuous spectra in a pandas DataFrame called <code>spectra</code>, pass it directly. Use <code>spectra.iloc[0]</code> to pass a single source as a Series.</p>
 <div class="highlight"><pre><span></span><span class="n">photometry</span> <span class="o">=</span> <span class="n">generate</span><span class="p">(</span><span class="n">spectra</span><span class="p">,</span> <span class="n">photometric_system</span><span class="o">=</span><span class="n">systems</span><span class="p">,</span> <span class="n">save_file</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 <span class="n">one_source</span> <span class="o">=</span> <span class="n">generate</span><span class="p">(</span><span class="n">spectra</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">photometric_system</span><span class="o">=</span><span class="n">systems</span><span class="p">,</span> <span class="n">save_file</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 </pre></div>
-<p>For Gaia Archive input, pass source IDs as a list or tuple, or an ADQL query selecting source IDs.</p>
-<div class="highlight"><pre><span></span><span class="n">source_ids</span> <span class="o">=</span> <span class="p">[</span><span class="mi">5853498713190525696</span><span class="p">,</span> <span class="mi">5762406957886626816</span><span class="p">]</span>
+<p><strong>Gaia Archive.</strong> Pass a list or tuple of source IDs, or an ADQL query that selects source IDs. Set <code>release</code> explicitly and use systems from that release. The following DR3 examples require Archive access.</p>
+<div class="highlight"><pre><span></span><span class="n">archive_system</span> <span class="o">=</span> <span class="n">PhotometricSystem</span><span class="o">.</span><span class="n">DR3_JKC</span>
+<span class="n">source_ids</span> <span class="o">=</span> <span class="p">[</span><span class="mi">5853498713190525696</span><span class="p">,</span> <span class="mi">5762406957886626816</span><span class="p">]</span>
 <span class="n">query</span> <span class="o">=</span> <span class="s2">"""</span>
 <span class="s2">SELECT TOP 2 source_id</span>
 <span class="s2">FROM gaiadr3.gaia_source</span>
 <span class="s2">WHERE has_xp_continuous = 'True'</span>
 <span class="s2">ORDER BY source_id</span>
 <span class="s2">"""</span>
-<span class="n">by_id</span> <span class="o">=</span> <span class="n">generate</span><span class="p">(</span><span class="n">source_ids</span><span class="p">,</span> <span class="n">photometric_system</span><span class="o">=</span><span class="n">systems</span><span class="p">,</span> <span class="n">save_file</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-<span class="n">by_query</span> <span class="o">=</span> <span class="n">generate</span><span class="p">(</span><span class="n">query</span><span class="p">,</span> <span class="n">photometric_system</span><span class="o">=</span><span class="n">systems</span><span class="p">,</span> <span class="n">save_file</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+
+<span class="n">by_id</span> <span class="o">=</span> <span class="n">generate</span><span class="p">(</span><span class="n">source_ids</span><span class="p">,</span> <span class="n">photometric_system</span><span class="o">=</span><span class="n">archive_system</span><span class="p">,</span> <span class="n">release</span><span class="o">=</span><span class="s2">"dr3"</span><span class="p">,</span> <span class="n">save_file</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">by_query</span> <span class="o">=</span> <span class="n">generate</span><span class="p">(</span><span class="n">query</span><span class="p">,</span> <span class="n">photometric_system</span><span class="o">=</span><span class="n">archive_system</span><span class="p">,</span> <span class="n">release</span><span class="o">=</span><span class="s2">"dr3"</span><span class="p">,</span> <span class="n">save_file</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 </pre></div>
+<p>For authenticated access, pass <code>username</code> and follow the password prompt, or use <code>credentials_file</code> for an unattended run. Keep credentials out of the notebook.</p>
 </div>
 </div>
 </div>
@@ -13352,17 +13388,18 @@ div#notebook {
 </div><div class="inner_cell">
 <div class="text_cell_render border-box-sizing rendered_html">
 <p><a id="gaiaxpy-save-the-output" name="gaiaxpy-save-the-output"></a></p>
-<h2 id="Save-the-output">Save the output<a class="anchor-link" href="#Save-the-output">¶</a></h2><p>Set <code>save_file=True</code> and supply an output directory, a filename stem and a format. GaiaXPy still returns the DataFrame. Run this example when you want to write the CSV and its metadata.</p>
+<h2 id="Save-the-output">Save the output<a class="anchor-link" href="#Save-the-output">¶</a></h2><p>Set <code>save_file=True</code> and supply an output directory, a filename stem and a format. GaiaXPy still returns the DataFrame. Run this example when you want to write the CSV and its metadata sidecar.</p>
 <div class="highlight"><pre><span></span><span class="n">saved_photometry</span> <span class="o">=</span> <span class="n">generate</span><span class="p">(</span>
     <span class="n">spectra_input</span><span class="p">,</span>
     <span class="n">photometric_system</span><span class="o">=</span><span class="n">systems</span><span class="p">,</span>
+    <span class="n">release</span><span class="o">=</span><span class="n">release</span><span class="p">,</span>
     <span class="n">save_file</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
     <span class="n">output_path</span><span class="o">=</span><span class="s2">"results"</span><span class="p">,</span>
     <span class="n">output_file</span><span class="o">=</span><span class="s2">"synthetic_photometry"</span><span class="p">,</span>
     <span class="n">output_format</span><span class="o">=</span><span class="s2">"csv"</span>
 <span class="p">)</span>
 </pre></div>
-<p>This writes <code>results/synthetic_photometry.csv</code> and <code>results/synthetic_photometry_metadata.csv</code>. For every other output format, the metadata is in the output file itself. Supported output formats also include ECSV, FITS and XML/VOTable.</p>
+<p>This writes <code>results/synthetic_photometry.csv</code> and <code>results/synthetic_photometry_metadata.csv</code>. Supported output formats also include ECSV, FITS, Parquet and XML/VOTable. For every other output format, the metadata is in the output file itself.</p>
 </div>
 </div>
 </div>
@@ -13370,19 +13407,24 @@ div#notebook {
 </div><div class="inner_cell">
 <div class="text_cell_render border-box-sizing rendered_html">
 <p><a id="gaiaxpy-use-an-additional-photometric-system" name="gaiaxpy-use-an-additional-photometric-system"></a></p>
-<h2 id="Use-additional-photometric-systems">Use additional photometric systems<a class="anchor-link" href="#Use-additional-photometric-systems">¶</a></h2><p>GaiaXPy supports user-defined DR3 filters from compatible XML filter files. The <a href="https://svo2.cab.inta-csic.es/theory/fps/index.php">SVO Filter Profile Service</a> provides GaiaXPy base XML files for some filters. See <a href="https://gaia-dpci.github.io/GaiaXPy-website/tutorials/SVO%20download.html">How to download SVO-GaiaXPy filter files</a> for download instructions.</p>
-<p>Pass a single filter file or a directory to <code>load_additional_systems</code>. A directory is searched recursively. DR3 filter filenames use <code>&lt;system&gt;.gaiaxpy_dr3_&lt;version&gt;.xml</code>, and registered names include their versions (for example, <code>USER_DR3_Example_v1</code>). Replace the example path with an actual compatible file.</p>
+<h2 id="Use-additional-photometric-systems">Use additional photometric systems<a class="anchor-link" href="#Use-additional-photometric-systems">¶</a></h2><p>GaiaXPy allows loading external filter definitions. The Spanish Virtual Observatory (SVO) provides GaiaXPy filter files for DR3 only at present. Once loaded, external systems can be used with <code>generate</code> alongside the built-in systems.</p>
+<p>Open the <a href="https://svo2.cab.inta-csic.es/theory/fps/index.php">SVO Filter Profile Service</a>, click the filter you want, and look for <strong>GaiaXPy base XML file</strong> on its detail page. Not all filters contain a GaiaXPy file. SVO currently provides GaiaXPy filter files for DR3 only. See the <a href="../SVO%20download.html">SVO download tutorial</a> for detailed instructions.</p>
+<p>Pass a single filter file or a directory to the function <code>load_additional_systems</code>. A directory is searched recursively for supported filter files. Choose one of the two calls below, then list the registered systems. GaiaXPy support additional XML files for DR3 and additional YAML files for DR4. Once loaded the additional systems contain the prefix <code>USER_</code>.</p>
+<p>The example uses a DR4 YAML filter and uses the DR4 input from a previous example. You can also set <code>dr4_input</code> directly. For example, a valid file named <code>Example.gaiaxpy_dr4_v1.yaml</code> registers <code>USER_DR4_Example_v1</code>. Use your actual filename and the identifier shown in the list. For DR3, use a compatible XML file with DR3 spectra.</p>
 <div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">gaiaxpy</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_additional_systems</span>
 
-<span class="n">load_additional_systems</span><span class="p">(</span><span class="s2">"Example.gaiaxpy_dr3_v1.xml"</span><span class="p">)</span>
-<span class="c1"># Alternatively: load_additional_systems("path/to/filter_directory")</span>
-<span class="c1"># Legacy behaviour PhotometricSystem = load_additional_systems("path/to/filter_directory") also works</span>
+<span class="c1"># Load one filter file</span>
+<span class="n">load_additional_systems</span><span class="p">(</span><span class="s2">"Example.gaiaxpy_dr4_v1.yaml"</span><span class="p">)</span>
+
+<span class="c1"># Or load the systems in a directory, including its subdirectories</span>
+<span class="c1"># load_additional_systems("path/to/filter_directory")</span>
+
 <span class="nb">print</span><span class="p">(</span><span class="n">PhotometricSystem</span><span class="o">.</span><span class="n">get_available_systems</span><span class="p">()[</span><span class="s2">"Additional systems"</span><span class="p">])</span>
 
-<span class="n">extra_system</span> <span class="o">=</span> <span class="n">PhotometricSystem</span><span class="o">.</span><span class="n">USER_DR3_Example_v1</span>
-<span class="n">extra_photometry</span> <span class="o">=</span> <span class="n">generate</span><span class="p">(</span><span class="n">spectra_input</span><span class="p">,</span> <span class="n">photometric_system</span><span class="o">=</span><span class="n">extra_system</span><span class="p">,</span> <span class="n">save_file</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">extra_system</span> <span class="o">=</span> <span class="n">PhotometricSystem</span><span class="o">.</span><span class="n">USER_DR4_Example_v1</span>
+<span class="n">extra_photometry</span> <span class="o">=</span> <span class="n">generate</span><span class="p">(</span><span class="n">dr4_input</span><span class="p">,</span> <span class="n">photometric_system</span><span class="o">=</span><span class="n">extra_system</span><span class="p">,</span> <span class="n">save_file</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 </pre></div>
-<p>You may select built-in and additional DR3 systems together.</p>
+<p>A list can mix built-in and additional systems from the same release. The version is part of the additional system's identifier and output column names.</p>
 </div>
 </div>
 </div>
@@ -13391,9 +13433,9 @@ div#notebook {
 <div class="text_cell_render border-box-sizing rendered_html">
 <p><a id="gaiaxpy-other-options-you-may-need" name="gaiaxpy-other-options-you-may-need"></a></p>
 <h2 id="Other-options-you-may-need">Other options you may need<a class="anchor-link" href="#Other-options-you-may-need">¶</a></h2><ul>
-<li><strong>Retain input columns.</strong> Use <code>additional_columns</code> to carry existing input fields into the output, for example <code>additional_columns=["bp_chi_squared"]</code> when present.</li>
-<li><strong>Standardised photometry.</strong> Select the corresponding DR3 <code>_Std</code> system where available; its configured offsets affect the generated photometry.</li>
-<li><strong>Flux-error correction and truncation.</strong> <code>error_correction</code> applies the supported flux error corrections, and <code>truncation</code> uses the recommended number of basis functions. Processing metadata records relevant options and configurations.</li>
+<li><strong>Retain input columns.</strong> Use <code>additional_columns</code> to carry fields that are already in the input through to the output. For example, use <code>additional_columns=["bp_n_transits"]</code> if your input contains that field.</li>
+<li><strong>Choose a standardised system.</strong> Where available, select the corresponding <code>_Std</code> member. Standardised output can include validity flags for individual bands.</li>
+<li><strong>Control corrections and truncation.</strong> <code>input_correction</code> controls the DR4 coefficient correction, <code>error_correction</code> controls the supported flux-error corrections, and <code>truncation</code> controls whether to use the recommended number of basis functions. If used, the metadata in the output will contain the corresponding paths to the configuration files used and the paper references.</li>
 </ul>
 </div>
 </div>
@@ -13403,9 +13445,10 @@ div#notebook {
 <div class="text_cell_render border-box-sizing rendered_html">
 <p><a id="gaiaxpy-further-reading" name="gaiaxpy-further-reading"></a></p>
 <h2 id="Further-reading">Further reading<a class="anchor-link" href="#Further-reading">¶</a></h2><ul>
-<li><a href="https://gaia-dpci.github.io/GaiaXPy-website/tutorials/current/error-correction-tutorial.html">Synthetic photometry error correction</a> explains when and how to apply flux-error corrections.</li>
+<li><a href="https://gaia-dpci.github.io/GaiaXPy-website/tutorials.html">GaiaXPy tutorials</a> includes the Additional systems tutorial for working with external filter definitions.</li>
+<li><a href="error-correction-tutorial.html">Synthetic photometry error correction</a> explains when and how to apply flux-error corrections.</li>
 </ul>
-<p><strong>Tracing a result.</strong> If you need to reproduce a run or explain why two runs differ, check <code>photometry.attrs["gaiaxpy_metadata"]</code> in memory or the <code>_metadata.csv</code> companion file after saving to CSV. Only CSV produces companion files. For other formats, the metadata is contained in the output file itself. The metadata records the Gaia release and configuration used. For DR3 standardised photometry, it identifies the filter configuration and its flux-bias offsets. See <a href="#gaiaxpy-standardised-photometry">Standardised photometry</a> for a worked example.</p>
+<p><strong>Tracing a result.</strong> If you need to reproduce a run or explain why two runs differ, check <code>photometry.attrs["gaiaxpy_metadata"]</code> in memory or the <code>_metadata.csv</code> companion file after saving to CSV. Only CSV produces companion files. For other formats, the metadata is contained in the output file itself. The metadata records the Gaia release and configuration used. For DR4 standardised photometry, it identifies the configuration file where you can look up the band equations and validity ranges. See <a href="#gaiaxpy-standardised-photometry">Standardised photometry</a> for a worked example.</p>
 </div>
 </div>
 </div>

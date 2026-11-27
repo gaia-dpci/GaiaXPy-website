@@ -9,3 +9,5 @@ README.md
 scripts/
 # Publish the current downloadable tutorial notebooks only.
 !tutorials/current/*.ipynb
+#
+sample_data.zip

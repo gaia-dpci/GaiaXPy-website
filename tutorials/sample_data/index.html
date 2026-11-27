@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>GaiaXPy Sample data</title>
+<meta content="" name="description"/>
+<meta content="" name="keywords"/>
+<!-- Favicons -->
+<link href="../../assets/img/favicon.png" rel="icon"/>
+<link href="../../assets/img/apple-touch-icon.png" rel="apple-touch-icon"/>
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com/css?family=Open+Sans:300,300i,400,400i,600,600i,700,700i|Raleway:300,300i,400,400i,500,500i,600,600i,700,700i|Poppins:300,300i,400,400i,500,500i,600,600i,700,700i" rel="stylesheet"/>
+<!-- Vendor CSS Files -->
+<link href="../../assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet"/>
+<link href="../../assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet"/>
+<link href="../../assets/vendor/boxicons/css/boxicons.min.css" rel="stylesheet"/>
+<link href="../../assets/vendor/glightbox/css/glightbox.min.css" rel="stylesheet"/>
+<link href="../../assets/vendor/swiper/swiper-bundle.min.css" rel="stylesheet"/>
+<!-- Template Main CSS File -->
+<link href="../../assets/css/style.css" rel="stylesheet"/>
+</head>
+<body>
+<!-- ======= Header ======= -->
+<header class="fixed-top" id="header">
+<div class="container d-flex align-items-center justify-content-between">
+<a class="logo" href="../../index.html"><img alt="" class="img-fluid" src="../../assets/img/logo.png"/></a>
+<nav class="navbar" id="navbar">
+<ul>
+<li><a class="nav-link scrollto active" href="../../index.html#home">Home</a></li>
+<li><a class="nav-link scrollto" href="../../index.html#about">About</a></li>
+<li><a class="nav-link scrollto" href="../../index.html#learn">Get started</a></li>
+<li><a class="nav-link scrollto" href="../../tutorials.html">Tutorials</a></li>
+<li><a class="nav-link scrollto" href="https://gaiaxpy.readthedocs.io/en/latest/">Documentation</a></li>
+<li><a class="nav-link scrollto" href="https://github.com/gaia-dpci/GaiaXPy/issues">Report an issue/Suggest a feature</a></li>
+<li><a class="nav-link scrollto" href="https://gaiaxpy.readthedocs.io/en/latest/cite.html">How to cite</a></li>
+<li><a class="nav-link scrollto" href="../../index.html#acknowledgements">Acknowledgements</a></li>
+<li><a class="nav-link scrollto" href="https://gaiaxpy.readthedocs.io/en/latest/releasenotes.html">Release notes</a></li>
+<li><a class="nav-link scrollto" href="../../index.html#links">More about Gaia</a></li>
+</ul>
+<i class="bi bi-list mobile-nav-toggle"></i>
+</nav><!-- .navbar -->
+</div>
+</header><!-- End Header -->
+<main id="main">
+<!-- ======= Breadcrumbs ======= -->
+<section class="breadcrumbs">
+<div class="container">
+<div class="d-flex justify-content-between align-items-center">
+<h2>Sample data</h2>
+<ol>
+<li><a href="../../index.html">Home</a></li>
+<li><a href="../../tutorials.html">Tutorials</a></li>
+<li>Sample data</li>
+</ol>
+</div>
+</div>
+</section><!-- End Breadcrumbs -->
+<section>
+<div class="container">
+<div class="mb-4">
+  <h3>Sample data</h3>
+  <p>Download small example datasets to try the GaiaXPy tutorials.</p>
+  <div class="table-responsive">
+    <table class="table">
+      <thead><tr><th scope="col">Dataset</th><th scope="col">Download</th></tr></thead>
+      <tbody>
+        <tr><td>DR3 mean XP spectra</td><td><a href="dr3_mean_spectra.csv" download>Download</a></td></tr>
+        <tr><td>DR4 mean XP spectra</td><td><a href="dr4_mean_spectra.csv" download>Download</a></td></tr>
+        <tr><td>DR4 epoch XP spectra</td><td><a href="dr4_epoch_spectra.csv" download>Download</a></td></tr>
+        <tr><td>Simulator input spectra (see note below)</td><td><a href="simulator_input.csv" download>Download</a></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The simulator input spectra are sampled from 336 to 1020 nm (inclusive), in steps of 1 nm. The simulate function requires the input sampling. The corresponding wavelength sampling can be constructed in Python using NumPy:</p>
+  <pre><code>import numpy as np
+sampling = np.arange(336, 1021, 1)</code></pre>
+  <h3>Retrieving data from the Gaia Archive</h3>
+  <p>For instructions on retrieving your own Gaia XP spectra, see the official Gaia Archive documentation:</p>
+  <ul>
+    <li><a href="https://www.cosmos.esa.int/web/gaia-users/archive/datalink-products">DataLink products</a></li>
+    <li><a href="https://www.cosmos.esa.int/web/gaia-users/archive/notebooks">Python and Jupyter notebook tutorials</a></li>
+    <li><a href="https://www.cosmos.esa.int/web/gaia-users/archive/programmatic-access">Programmatic access</a></li>
+  </ul>
+</div>
+<p><a href="../../tutorials.html">Back to tutorials</a></p>
+</div>
+</section>
+</main><!-- End #main -->
+<!-- ======= Footer ======= -->
+<footer id="footer">
+<div class="container d-md-flex py-4">
+<div class="me-md-auto text-center text-md-start">
+<div class="acknowledgements">
+<a href="https://www.cosmos.esa.int/web/gaia/dpac/consortium">DPAC</a>, CU5, DPCI. Copyright.
+        </div>
+</div>
+</div>
+</footer><!-- End Footer -->
+<a class="back-to-top d-flex align-items-center justify-content-center" href="#"><i class="bi bi-arrow-up-short"></i></a>
+<!-- Vendor JS Files -->
+<script src="../../assets/vendor/purecounter/purecounter.js"></script>
+<script src="../../assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+<script src="../../assets/vendor/glightbox/js/glightbox.min.js"></script>
+<script src="../../assets/vendor/isotope-layout/isotope.pkgd.min.js"></script>
+<script src="../../assets/vendor/swiper/swiper-bundle.min.js"></script>
+<script src="../../assets/vendor/php-email-form/validate.js"></script>
+<!-- Template Main JS File -->
+<script src="../../assets/js/main.js"></script>
+</body>
+</html>

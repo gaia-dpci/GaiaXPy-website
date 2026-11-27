@@ -13104,6 +13104,7 @@ div#notebook {
 <li><a href="#gaiaxpy-local-files-and-pandas-objects">Local files and pandas objects</a></li>
 <li><a href="#gaiaxpy-required-columns">Required columns</a></li>
 <li><a href="#gaiaxpy-archive-retrieval">Archive retrieval</a></li>
+<li><a href="#gaiaxpy-gaia-release-matching">Gaia release matching</a></li>
 <li><a href="#gaiaxpy-sampling-by-operation">Sampling by operation</a></li>
 </ul>
 </div>
@@ -13114,7 +13115,9 @@ div#notebook {
 <div class="text_cell_render border-box-sizing rendered_html">
 <p><a id="gaiaxpy-xp-data-products" name="gaiaxpy-xp-data-products"></a></p>
 <h2 id="XP-data-products">XP data products<a class="anchor-link" href="#XP-data-products">¶</a></h2><ul>
-<li><code>calibrate</code>, <code>convert</code> and <code>generate</code> accept DR3 continuous XP mean spectra.</li>
+<li><code>calibrate</code>, <code>convert</code> and <code>generate</code> accept continuous XP mean spectra for both DR3 and DR4.</li>
+<li><code>load_epoch_spectra</code> and <code>evaluate_aij</code> accept DR4 XP epoch spectra.</li>
+<li><code>simulate</code> takes sampled wavelength and flux data created by the user.</li>
 </ul>
 </div>
 </div>
@@ -13123,7 +13126,7 @@ div#notebook {
 </div><div class="inner_cell">
 <div class="text_cell_render border-box-sizing rendered_html">
 <p><a id="gaiaxpy-local-files-and-pandas-objects" name="gaiaxpy-local-files-and-pandas-objects"></a></p>
-<h2 id="Local-files-and-pandas-objects">Local files and pandas objects<a class="anchor-link" href="#Local-files-and-pandas-objects">¶</a></h2><p>For mean spectra, supported local formats include CSV, ECSV, FITS, XML/VOTable, with supported gzip files and Archive ZIP downloads as provided by the Gaia Archive. A DataFrame can be passed directly. A Series represents one spectrum row.</p>
+<h2 id="Local-files-and-pandas-objects">Local files and pandas objects<a class="anchor-link" href="#Local-files-and-pandas-objects">¶</a></h2><p>For mean spectra, supported local formats include CSV, ECSV, FITS, XML/VOTable and Parquet, with supported gzip files and Archive ZIP downloads as provided by the Gaia Archive. A DataFrame can be passed directly. A Series represents one spectrum row.</p>
 <div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">gaiaxpy</span><span class="w"> </span><span class="kn">import</span> <span class="n">calibrate</span>
 
 <span class="n">calibrated</span><span class="p">,</span> <span class="n">sampling</span> <span class="o">=</span> <span class="n">calibrate</span><span class="p">(</span><span class="s2">"path/to/xp_mean_spectra.ecsv"</span><span class="p">,</span> <span class="n">save_file</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
@@ -13139,11 +13142,11 @@ div#notebook {
 </div><div class="inner_cell">
 <div class="text_cell_render border-box-sizing rendered_html">
 <p><a id="gaiaxpy-archive-retrieval" name="gaiaxpy-archive-retrieval"></a></p>
-<h2 id="Archive-retrieval">Archive retrieval<a class="anchor-link" href="#Archive-retrieval">¶</a></h2><p>Mean-spectrum Archive inputs accept tuples and lists of source IDs, or an ADQL query that returns <code>source_id</code>. For tuples and lists the source IDs can be integers or integer strings.</p>
+<h2 id="Archive-retrieval">Archive retrieval<a class="anchor-link" href="#Archive-retrieval">¶</a></h2><p>Mean-spectrum Archive inputs accept tuples and lists of source IDs, or an ADQL query that returns <code>source_id</code>. The release must be supplied explicitly. For tuples and lists the source IDs can be integers or integer strings. The source IDs in this example are from DR3.</p>
 <div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">gaiaxpy</span><span class="w"> </span><span class="kn">import</span> <span class="n">convert</span>
 
 <span class="n">source_ids</span> <span class="o">=</span> <span class="p">[</span><span class="mi">5853498713190525696</span><span class="p">,</span> <span class="s2">"5762406957886626816"</span><span class="p">]</span>
-<span class="n">sampled</span><span class="p">,</span> <span class="n">sampling_pwl</span> <span class="o">=</span> <span class="n">convert</span><span class="p">(</span><span class="n">source_ids</span><span class="p">,</span> <span class="n">save_file</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">sampled</span><span class="p">,</span> <span class="n">sampling_pwl</span> <span class="o">=</span> <span class="n">convert</span><span class="p">(</span><span class="n">source_ids</span><span class="p">,</span> <span class="n">release</span><span class="o">=</span><span class="s2">"dr3"</span><span class="p">,</span> <span class="n">save_file</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
@@ -13195,6 +13198,14 @@ div#notebook {
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Calibrate conditional columns: </span><span class="si">{</span><span class="n">requirements</span><span class="o">.</span><span class="n">conditional</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </pre></div>
 </div>
+</div>
+</div>
+</div>
+<div class="cell border-box-sizing text_cell rendered" id="cell-id=cell-8"><div class="prompt input_prompt">
+</div><div class="inner_cell">
+<div class="text_cell_render border-box-sizing rendered_html">
+<p><a id="gaiaxpy-gaia-release-matching" name="gaiaxpy-gaia-release-matching"></a></p>
+<h2 id="Gaia-release-matching">Gaia release matching<a class="anchor-link" href="#Gaia-release-matching">¶</a></h2><p>For local mean spectra, GaiaXPy can infer the release when the input contains sufficient release information. Otherwise, a value for the argument <code>release</code> must be supplied explicitly. Archive selections always require it. In the case of <code>generate</code>, the photometric systems passed must match that release.</p>
 </div>
 </div>
 </div>

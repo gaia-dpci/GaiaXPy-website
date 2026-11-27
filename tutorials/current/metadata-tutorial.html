@@ -13105,6 +13105,7 @@ div#notebook {
 <li><a href="#gaiaxpy-standardisation-rules">Standardisation rules</a></li>
 <li><a href="#gaiaxpy-metadata-in-saved-files">Metadata in saved files</a></li>
 <li><a href="#gaiaxpy-metadata-in-config-files">Metadata in configuration files</a></li>
+<li><a href="#gaiaxpy-other-provenance-records">Other provenance records</a></li>
 </ul>
 </div>
 </div>
@@ -13113,7 +13114,7 @@ div#notebook {
 </div><div class="inner_cell">
 <div class="text_cell_render border-box-sizing rendered_html">
 <p><a id="gaiaxpy-metadata-in-memory" name="gaiaxpy-metadata-in-memory"></a></p>
-<h2 id="Metadata-in-memory">Metadata in memory<a class="anchor-link" href="#Metadata-in-memory">¶</a></h2><p>This example uses DR3 continuous XP mean spectra and a DR3 standardised photometric system. The returned DataFrame stores processing provenance in <code>attrs["gaiaxpy_metadata"]</code>.</p>
+<h2 id="Metadata-in-memory">Metadata in memory<a class="anchor-link" href="#Metadata-in-memory">¶</a></h2><p>This example requires DR4 continuous XP mean spectra. The DataFrame stores GaiaXPy metadata in <code>attrs["gaiaxpy_metadata"]</code>.</p>
 </div>
 </div>
 </div>
@@ -13124,11 +13125,11 @@ div#notebook {
 <div class="input_area">
 <div class="highlight hl-ipython3"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">gaiaxpy</span><span class="w"> </span><span class="kn">import</span> <span class="n">PhotometricSystem</span><span class="p">,</span> <span class="n">generate</span>
 
-<span class="n">spectra_input</span> <span class="o">=</span> <span class="s2">"path/to/dr3_xp_mean_spectra.ecsv"</span>
-<span class="n">system</span> <span class="o">=</span> <span class="n">PhotometricSystem</span><span class="o">.</span><span class="n">DR3_JKC_Std</span>
-<span class="n">photometry</span> <span class="o">=</span> <span class="n">generate</span><span class="p">(</span><span class="n">spectra_input</span><span class="p">,</span> <span class="n">photometric_system</span><span class="o">=</span><span class="n">system</span><span class="p">,</span> <span class="n">save_file</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">spectra_input</span> <span class="o">=</span> <span class="s2">"path/to/dr4_xp_mean_spectra.ecsv"</span>
+<span class="n">system</span> <span class="o">=</span> <span class="n">PhotometricSystem</span><span class="o">.</span><span class="n">DR4_HST_HUGS_Std</span>
+<span class="n">photometry</span> <span class="o">=</span> <span class="n">generate</span><span class="p">(</span><span class="n">spectra_input</span><span class="p">,</span> <span class="n">photometric_system</span><span class="o">=</span><span class="n">system</span><span class="p">,</span> <span class="n">release</span><span class="o">=</span><span class="s2">"dr4"</span><span class="p">,</span> <span class="n">save_file</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 <span class="n">metadata</span> <span class="o">=</span> <span class="n">photometry</span><span class="o">.</span><span class="n">attrs</span><span class="p">[</span><span class="s2">"gaiaxpy_metadata"</span><span class="p">]</span>
-<span class="n">metadata</span><span class="o">.</span><span class="n">keys</span><span class="p">()</span>  <span class="c1"># schema_version refers to the metadata schema</span>
+<span class="n">metadata</span><span class="o">.</span><span class="n">keys</span><span class="p">()</span>  <span class="c1"># The `schema_version` key refers to the schema used by the metadata itself</span>
 </pre></div>
 </div>
 </div>
@@ -13170,7 +13171,7 @@ div#notebook {
 </div><div class="inner_cell">
 <div class="text_cell_render border-box-sizing rendered_html">
 <p><a id="gaiaxpy-standardisation-rules" name="gaiaxpy-standardisation-rules"></a></p>
-<h2 id="Standardisation-and-provenance">Standardisation and provenance<a class="anchor-link" href="#Standardisation-and-provenance">¶</a></h2><p>DR3 standardised photometric systems apply configured offsets. You can inspect the selected system's offsets directly. The output metadata records the configuration involved in the run; the corresponding configuration metadata provides its reference where available.</p>
+<h2 id="Standardisation-rules">Standardisation rules<a class="anchor-link" href="#Standardisation-rules">¶</a></h2><p>The system exposes its polynomial rules. For F606W, <code>band_mag</code> is the unstandardised magnitude. <code>g_mag</code> and <code>bp_rp</code> are the synthetic Gaia Vega magnitude and colour. The <code>correction</code> entries specify the expressions and their conditions. The separate <code>range</code> controls whether the result is retained. For example, the bright branch has a constant offset, but the validity rule excludes $G \leq 11$, so that branch's results are masked. The source’s reference magnitude and colour determine the applicable branch and whether it falls within the validity range. The rules shown here describe the configuration attached to the selected system. The output metadata identifies the configuration used for the run.</p>
 </div>
 </div>
 </div>
@@ -13179,8 +13180,7 @@ div#notebook {
 <div class="prompt input_prompt">In [ ]:</div>
 <div class="inner_cell">
 <div class="input_area">
-<div class="highlight hl-ipython3"><pre><span></span><span class="n">system</span><span class="o">.</span><span class="n">get_offsets</span><span class="p">()</span>  <span class="c1"># Configured flux-bias offsets, in passband order</span>
-<span class="n">system</span><span class="o">.</span><span class="n">get_bands</span><span class="p">()</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">system</span><span class="o">.</span><span class="n">get_polynomial_standardisation</span><span class="p">()[</span><span class="s2">"bands"</span><span class="p">][</span><span class="s2">"f606w"</span><span class="p">]</span>
 </pre></div>
 </div>
 </div>
@@ -13202,7 +13202,7 @@ div#notebook {
 <div class="highlight hl-ipython3"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">gaiaxpy.output</span><span class="w"> </span><span class="kn">import</span> <span class="n">read_output_metadata</span>
 
 <span class="n">saved</span> <span class="o">=</span> <span class="n">generate</span><span class="p">(</span>
-    <span class="n">spectra_input</span><span class="p">,</span> <span class="n">photometric_system</span><span class="o">=</span><span class="n">system</span><span class="p">,</span> <span class="n">save_file</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+    <span class="n">spectra_input</span><span class="p">,</span> <span class="n">photometric_system</span><span class="o">=</span><span class="n">system</span><span class="p">,</span> <span class="n">release</span><span class="o">=</span><span class="s2">"dr4"</span><span class="p">,</span> <span class="n">save_file</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
     <span class="n">output_path</span><span class="o">=</span><span class="s2">"results"</span><span class="p">,</span> <span class="n">output_file</span><span class="o">=</span><span class="s2">"synthetic_photometry"</span><span class="p">,</span> <span class="n">output_format</span><span class="o">=</span><span class="s2">"csv"</span>
 <span class="p">)</span>
 <span class="n">saved_metadata</span> <span class="o">=</span> <span class="n">read_output_metadata</span><span class="p">(</span><span class="s2">"results/synthetic_photometry.csv"</span><span class="p">)</span>
@@ -13217,7 +13217,7 @@ div#notebook {
 <div class="text_cell_render border-box-sizing rendered_html">
 <p><a id="gaiaxpy-metadata-in-config-files" name="gaiaxpy-metadata-in-config-files"></a></p>
 <h2 id="Metadata-in-configuration-files">Metadata in configuration files<a class="anchor-link" href="#Metadata-in-configuration-files">¶</a></h2><p>GaiaXPy includes configuration files with the package. The same lookup works with a pip installation or a source checkout. The variable <code>config_path</code> points to the configuration directory of the GaiaXPy package in use.</p>
-<p>The example reads the metadata from a bundled DR3 calibration file.</p>
+<p>The example reads the metadata from a bundled DR3 calibration file. For a separately distributed file, such as the XP epoch calibration library, pass its local path to the function <code>read_config_metadata</code>.</p>
 </div>
 </div>
 </div>
@@ -13231,6 +13231,27 @@ div#notebook {
 
 <span class="n">config_file</span> <span class="o">=</span> <span class="n">config_path</span> <span class="o">/</span> <span class="s2">"calibrator_config"</span> <span class="o">/</span> <span class="s2">"dr3"</span> <span class="o">/</span> <span class="s2">"basic"</span> <span class="o">/</span> <span class="s2">"bp_dr3_v375wi_bases.npz"</span>
 <span class="n">read_config_metadata</span><span class="p">(</span><span class="n">config_file</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="cell border-box-sizing text_cell rendered" id="cell-id=cell-11"><div class="prompt input_prompt">
+</div><div class="inner_cell">
+<div class="text_cell_render border-box-sizing rendered_html">
+<p><a id="gaiaxpy-other-provenance-records" name="gaiaxpy-other-provenance-records"></a></p>
+<h2 id="Other-provenance-records">Other provenance records<a class="anchor-link" href="#Other-provenance-records">¶</a></h2><p>The standardisation example focuses on the filter configuration. Other metadata records show whether a coefficient or flux-error correction was requested and what GaiaXPy applied. Operation-specific entries vary by function.</p>
+</div>
+</div>
+</div>
+<div class="cell border-box-sizing code_cell rendered" id="cell-id=cell-12">
+<div class="input">
+<div class="prompt input_prompt">In [ ]:</div>
+<div class="inner_cell">
+<div class="input_area">
+<div class="highlight hl-ipython3"><pre><span></span><span class="nb">print</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">metadata</span><span class="p">))</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Input correction: </span><span class="si">{</span><span class="n">metadata</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'input_correction'</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Flux-error correction: </span><span class="si">{</span><span class="n">metadata</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'error_correction'</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>

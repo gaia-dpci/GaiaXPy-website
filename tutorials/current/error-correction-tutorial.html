@@ -13091,8 +13091,8 @@ div#notebook {
 <div class="cell border-box-sizing text_cell rendered" id="cell-id=cell-1"><div class="prompt input_prompt">
 </div><div class="inner_cell">
 <div class="text_cell_render border-box-sizing rendered_html">
-<h1 id="Correct-synthetic-photometry-errors">Correct synthetic photometry errors<a class="anchor-link" href="#Correct-synthetic-photometry-errors">¶</a></h1><p>GaiaXPy provides the function <code>apply_error_correction</code> to apply tabulated corrections to flux errors for supported photometric systems.</p>
-<p>The correction method is described in the DR3 synthetic photometry paper by <a href="https://doi.org/10.1051/0004-6361/202243709">Gaia Collaboration, Montegriffo et al. (2023)</a>. GaiaXPy provides DR3 correction factors for a subset of the supported systems.</p>
+<h1 id="Correct-synthetic-photometry-uncertainties">Correct synthetic photometry uncertainties<a class="anchor-link" href="#Correct-synthetic-photometry-uncertainties">¶</a></h1><p>GaiaXPy provides the function <code>apply_error_correction</code> to apply tabulated corrections to flux uncertainties for supported photometric systems and passbands.</p>
+<p>The correction method is described in the DR3 synthetic photometry paper by <a href="https://doi.org/10.1051/0004-6361/202243709">Gaia Collaboration, Montegriffo et al. (2023)</a>. GaiaXPy uses this method for both DR3 and DR4, with correction factors specific to each release.</p>
 <p>The function <code>generate</code> can also apply the corrections while computing photometry from XP spectra. This is recommended. See <a href="#gaiaxpy-corrections-during-generation">Corrections during generation</a>.</p>
 </div>
 </div>
@@ -13116,7 +13116,7 @@ div#notebook {
 </div><div class="inner_cell">
 <div class="text_cell_render border-box-sizing rendered_html">
 <p><a id="gaiaxpy-input-photometry" name="gaiaxpy-input-photometry"></a></p>
-<h2 id="Input-photometry">Input photometry<a class="anchor-link" href="#Input-photometry">¶</a></h2><p>The input expected by <code>apply_error_correction</code> is an uncorrected photometry DataFrame with the Gaia Vega $G$ magnitude included among its columns. The table must include <code>source_id</code> and the flux-error columns to be corrected. This example uses the function <code>generate</code> with <code>error_correction=False</code> and produces DR3 JKC and Gaia Vega photometry together.</p>
+<h2 id="Input-photometry">Input photometry<a class="anchor-link" href="#Input-photometry">¶</a></h2><p>The input expected by <code>apply_error_correction</code> is an uncorrected photometry DataFrame with the Gaia Vega $G$ magnitude for the same release. The table must include <code>source_id</code> and the flux-error columns to be corrected. This example uses the function <code>generate</code> with <code>error_correction=False</code> and produces DR3 JKC and Gaia Vega photometry together.</p>
 <p><strong>In order to run this tutorial, replace <code>spectra_input</code> with an existing file.</strong></p>
 </div>
 </div>
@@ -13130,7 +13130,8 @@ div#notebook {
 
 <span class="n">spectra_input</span> <span class="o">=</span> <span class="s2">"path/to/dr3_xp_mean_spectra.ecsv"</span>
 <span class="n">systems</span> <span class="o">=</span> <span class="p">[</span><span class="n">PhotometricSystem</span><span class="o">.</span><span class="n">DR3_JKC</span><span class="p">,</span> <span class="n">PhotometricSystem</span><span class="o">.</span><span class="n">DR3_Gaia_Vega</span><span class="p">]</span>
-<span class="n">photometry</span> <span class="o">=</span> <span class="n">generate</span><span class="p">(</span><span class="n">spectra_input</span><span class="p">,</span> <span class="n">photometric_system</span><span class="o">=</span><span class="n">systems</span><span class="p">,</span> <span class="n">error_correction</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">save_file</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<span class="n">photometry</span> <span class="o">=</span> <span class="n">generate</span><span class="p">(</span><span class="n">spectra_input</span><span class="p">,</span> <span class="n">photometric_system</span><span class="o">=</span><span class="n">systems</span><span class="p">,</span>
+                      <span class="n">release</span><span class="o">=</span><span class="s2">"dr3"</span><span class="p">,</span> <span class="n">error_correction</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">save_file</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
@@ -13140,7 +13141,7 @@ div#notebook {
 </div><div class="inner_cell">
 <div class="text_cell_render border-box-sizing rendered_html">
 <p><a id="gaiaxpy-flux-error-correction" name="gaiaxpy-flux-error-correction"></a></p>
-<h2 id="Flux-error-correction">Flux-error correction<a class="anchor-link" href="#Flux-error-correction">¶</a></h2><p>With no system selection, GaiaXPy infers the systems in the input data from its columns; alternatively <code>photometric_system</code> can be used to provide the systems explicitly. The example compares the original and corrected flux errors. GaiaXPy multiplies the supported flux errors by factors selected using the Gaia Vega $G$ magnitude; therefore, the Gaia Vega system must be included in the input. Each call to <code>apply_error_correction</code> applies the factors again, so the input table provided to this function must be uncorrected.</p>
+<h2 id="Flux-error-correction">Flux-error correction<a class="anchor-link" href="#Flux-error-correction">¶</a></h2><p>The <code>release</code> argument must be supplied explicitly. With no system selection, GaiaXPy infers the systems in the input data from its columns; alternatively <code>photometric_system</code> can be used to provide the systems explicitly. The example compares the original and corrected flux uncertainties. GaiaXPy multiplies the supported flux uncertainties by factors selected using the Gaia Vega $G$ magnitude; therefore, the Gaia Vega system must be included in the input. Each call to <code>apply_error_correction</code> applies the factors again, so the input table provided to this function must be uncorrected.</p>
 </div>
 </div>
 </div>
@@ -13149,10 +13150,11 @@ div#notebook {
 <div class="prompt input_prompt">In [ ]:</div>
 <div class="inner_cell">
 <div class="input_area">
-<div class="highlight hl-ipython3"><pre><span></span><span class="n">corrected</span> <span class="o">=</span> <span class="n">apply_error_correction</span><span class="p">(</span><span class="n">photometry</span><span class="p">,</span> <span class="n">save_file</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">corrected</span> <span class="o">=</span> <span class="n">apply_error_correction</span><span class="p">(</span><span class="n">photometry</span><span class="p">,</span> <span class="n">release</span><span class="o">=</span><span class="s2">"dr3"</span><span class="p">,</span> <span class="n">save_file</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 
 <span class="c1"># Alternatively with explicit photometric_system:</span>
-<span class="c1"># corrected = apply_error_correction(photometry, photometric_system=systems, save_file=False)</span>
+<span class="c1"># corrected = apply_error_correction(photometry, photometric_system=systems,</span>
+<span class="c1">#                                    release="dr3", save_file=False)</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 
@@ -13179,7 +13181,8 @@ div#notebook {
 <div class="prompt input_prompt">In [ ]:</div>
 <div class="inner_cell">
 <div class="input_area">
-<div class="highlight hl-ipython3"><pre><span></span><span class="n">generated</span> <span class="o">=</span> <span class="n">generate</span><span class="p">(</span><span class="n">spectra_input</span><span class="p">,</span> <span class="n">photometric_system</span><span class="o">=</span><span class="n">PhotometricSystem</span><span class="o">.</span><span class="n">DR3_JKC</span><span class="p">,</span> <span class="n">error_correction</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">save_file</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">generated</span> <span class="o">=</span> <span class="n">generate</span><span class="p">(</span><span class="n">spectra_input</span><span class="p">,</span> <span class="n">photometric_system</span><span class="o">=</span><span class="n">PhotometricSystem</span><span class="o">.</span><span class="n">DR3_JKC</span><span class="p">,</span>
+                     <span class="n">release</span><span class="o">=</span><span class="s2">"dr3"</span><span class="p">,</span> <span class="n">error_correction</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">save_file</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
@@ -13189,8 +13192,8 @@ div#notebook {
 </div><div class="inner_cell">
 <div class="text_cell_render border-box-sizing rendered_html">
 <p><a id="gaiaxpy-systems-without-correction-tables" name="gaiaxpy-systems-without-correction-tables"></a></p>
-<h2 id="Systems-without-correction-tables">Systems without correction tables<a class="anchor-link" href="#Systems-without-correction-tables">¶</a></h2><p>Correction factors are available only for selected photometric systems and passbands in each release. GaiaXPy issues a warning and leaves the corresponding flux errors unchanged when a system has no correction table or a passband has no factors in its system's table. Other requested systems and passbands with factors are still corrected.</p>
-<p>DR3 LSST has no correction table. The following example requests the correction for DR3 JKC and LSST together. GaiaXPy corrects the JKC flux errors and reports:</p>
+<h2 id="Systems-without-correction-tables">Systems without correction tables<a class="anchor-link" href="#Systems-without-correction-tables">¶</a></h2><p>Correction factors are available only for selected photometric systems and passbands in each release. GaiaXPy issues a warning and leaves the corresponding flux uncertainties unchanged when a system has no correction table or a passband has no factors in its system's table. Other requested systems and passbands with factors are still corrected.</p>
+<p>DR3 LSST has no correction table. The following example requests the correction for DR3 JKC and LSST together. GaiaXPy corrects the JKC flux uncertainties and reports:</p>
 <div class="highlight"><pre><span></span>UserWarning: System DR3_Lsst does not have a correction table. The program will not apply error correction over this system.
 </pre></div>
 </div>
@@ -13202,8 +13205,9 @@ div#notebook {
 <div class="inner_cell">
 <div class="input_area">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">mixed_photometry</span> <span class="o">=</span> <span class="n">generate</span><span class="p">(</span>
-    <span class="n">spectra_input</span><span class="p">,</span> <span class="n">photometric_system</span><span class="o">=</span><span class="p">[</span><span class="n">PhotometricSystem</span><span class="o">.</span><span class="n">DR3_JKC</span><span class="p">,</span> <span class="n">PhotometricSystem</span><span class="o">.</span><span class="n">DR3_LSST</span><span class="p">],</span>
-    <span class="n">error_correction</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">save_file</span><span class="o">=</span><span class="kc">False</span>
+    <span class="n">spectra_input</span><span class="p">,</span>
+    <span class="n">photometric_system</span><span class="o">=</span><span class="p">[</span><span class="n">PhotometricSystem</span><span class="o">.</span><span class="n">DR3_JKC</span><span class="p">,</span> <span class="n">PhotometricSystem</span><span class="o">.</span><span class="n">DR3_LSST</span><span class="p">],</span>
+    <span class="n">release</span><span class="o">=</span><span class="s2">"dr3"</span><span class="p">,</span> <span class="n">error_correction</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">save_file</span><span class="o">=</span><span class="kc">False</span>
 <span class="p">)</span>
 </pre></div>
 </div>
@@ -13224,7 +13228,7 @@ div#notebook {
 <div class="inner_cell">
 <div class="input_area">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">corrected</span> <span class="o">=</span> <span class="n">apply_error_correction</span><span class="p">(</span>
-    <span class="n">photometry</span><span class="p">,</span> <span class="n">photometric_system</span><span class="o">=</span><span class="n">systems</span><span class="p">,</span>
+    <span class="n">photometry</span><span class="p">,</span> <span class="n">photometric_system</span><span class="o">=</span><span class="n">systems</span><span class="p">,</span> <span class="n">release</span><span class="o">=</span><span class="s2">"dr3"</span><span class="p">,</span>
     <span class="n">output_file</span><span class="o">=</span><span class="s2">"corrected_photometry"</span><span class="p">,</span> <span class="n">output_format</span><span class="o">=</span><span class="s2">"ecsv"</span><span class="p">,</span> <span class="n">save_file</span><span class="o">=</span><span class="kc">True</span>
 <span class="p">)</span>
 </pre></div>
@@ -13265,7 +13269,7 @@ div#notebook {
 <div class="cell border-box-sizing text_cell rendered" id="cell-id=correction-method"><div class="prompt input_prompt">
 </div><div class="inner_cell">
 <div class="text_cell_render border-box-sizing rendered_html">
-<p>The correction tables cite the DR3 synthetic photometry paper for the method used to derive the factors. The table metadata gives the release to which the factors apply. <a href="https://doi.org/10.1051/0004-6361/202243709">Gaia Collaboration, Montegriffo et al. (2023)</a>.</p>
+<p>The correction tables cite the DR3 synthetic photometry paper for the method used to derive the factors. The same method is used for DR4, with factors derived for that release. The table metadata gives the release to which the factors apply. <a href="https://doi.org/10.1051/0004-6361/202243709">Gaia Collaboration, Montegriffo et al. (2023)</a>.</p>
 <p>For a result produced directly by <code>generate</code> with <code>error_correction=True</code>, the same table and reference fields are available under <code>generated.attrs["gaiaxpy_metadata"]["error_correction"]</code>, where <code>generated</code> is the returned DataFrame. The metadata can also be read from the ECSV file in the preceding example.</p>
 </div>
 </div>
